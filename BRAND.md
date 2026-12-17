@@ -1,195 +1,106 @@
-# Sexey's School — Brand Rules for the Music Dept Booking System
+# Sexey's Music: brand rules for the practice room booking system
 
-These rules apply to every client-facing part of the system: the booking site (`index.html`), the foyer TV board (`display.html`), emails (`supabase/functions/band-invite-email`), and anything new. They are taken from the live front end in GitHub (`OMHMus/Music-Department-Booking-System`) and checked against the official crest artwork. If code and this document ever disagree, fix one so they match again — don't let them drift.
+These rules cover every client-facing part of the system: the booking site (`index.html`), the foyer TV board (`display.html`), the band invitation email (`supabase/functions/band-invite-email`) and anything new. They apply the **Sexey's Music Brand Rules** (December 2026) to this app. Where this file says nothing, follow those rules, then the Sexey's School Brand Guidelines (May 2021). If the code and this file disagree, change one of them so they match.
+
+**Status:** Music Black was provisionally approved by the Head on 9 December 2026. SLT and marketing approval is still to follow.
 
 ---
 
-## 1. Core identity
+## 1. Identity
 
 | Element | Rule |
 |---|---|
-| Name | Always **Sexey's School** (straight or curly apostrophe, never "Sexeys"). Department: **Music Department**. Product: **Practice Room Booking** (site title "Sexey's Practice Rooms"). |
-| Brand colours | **Maroon `#8B292B`** and **Gold `#C8A877`** — sampled from the crest (gold reads `#C8A876` in the artwork; use `#C8A877` in code). |
-| Tone | Warm, formal, traditional (est. 1891) — but plain and friendly in pupil-facing text. Short sentences, British English (colour, centre, organise), 24-hour times with an en dash: `11:05–11:25`. |
+| Names | **Sexey's Music** (the sub-brand), **Sexey's School** (the school). Never "Sexeys". Page title: "Practice room booking". |
+| Tone | Plain, warm and specific. British English, sentence case, 24-hour times with an en dash: `11:05–11:25`. |
+| Signature element | The **gold stave**: five fine, evenly spaced Gold lines, wide and shallow. Used once per screen, under the page title in the Music Black band. No notes or clefs on it, never through the logo, never near lines meant for writing on. |
 
----
+## 2. Logo
 
-## 2. Logo & crest
+The final Sexey's Music logo artwork is not ready yet (it must come from the school's master files). Until it is, the app uses the **Sexey's School** crest and wordmark from `/assets`, as one lockup on white, top right of the header.
 
-Assets live in `/assets` in the repo. The full portrait logo (`SEXEYS_SCHOOL_LOGO_PORTRAIT.png/.jpg`) is in the project files.
-
-| File | Size | Use |
-|---|---|---|
-| `logo.png` | 300×318 | Full portrait lockup (crest + SEXEY'S + SCHOOL). Login screen only, ~150px tall. |
-| `crest.png` | 140×153 | Shield alone. Header lockup (58px tall), formal card headers (52px), TV header (108px). |
-| `wordmark.png` | 440×169 | "SEXEY'S SCHOOL" text. Paired with the crest in the header (42px tall). |
-| `favicon.png` | 59×64 | Browser tab icon. |
-
-**Do**
-- Keep the crest and wordmark in their original colours on white or very light backgrounds.
-- On maroon backgrounds, use the crest alone (the gold border carries it) — never the maroon wordmark.
-- Give the logo clear space at least equal to the height of the "S" in SCHOOL.
-- Mark decorative crest images `alt=""`; give the wordmark `alt="Sexey's School"`.
-
-**Don't**
-- Recolour, stretch, rotate, outline or add effects (the TV board's soft drop shadow on maroon is the only exception).
-- Recreate the crest in CSS/SVG or type out the wordmark in a font as a substitute, except on the TV board where Cinzel text is used at large size.
-- Place the logo on busy images or on the gold colour.
-
----
+- `crest.png` + `wordmark.png` together: site header (54px / 38px tall), TV board footer.
+- Never use the crest on its own, recolour it, or put it on Music Black (the white-wordmark version isn't available yet).
+- Never retype the wordmark in a font.
+- When the Music logo artwork arrives, swap it into the same places.
 
 ## 3. Colour
 
-All colours are CSS custom properties on `:root`. **Always use the variable, never a raw hex**, so dark mode works. (The only raw hex allowed is in HTML emails, where variables aren't supported.)
+Every colour is a CSS custom property on `:root`. Use the variable, never a raw hex (emails are the only exception).
 
-### Brand
-
-| Token | Light | Use |
+| Token | Value | Use |
 |---|---|---|
-| `--maroon` | `#8B292B` | Primary buttons, selected/own bookings, active tab, header band, badges, progress fills, checkbox accent. `theme-color` meta. |
-| `--maroon-deep` | `#6E1F21` | Hover state for maroon; bottom of the header gradient. |
-| `--maroon-ink` | `#4A1416` | TV board only: page surround, room names, text on gold. |
-| `--gold` | `#C8A877` | **Lines and accents only**: header underline (3px), focus ring, borders of free slots / formal cards / outline buttons. |
-| `--gold-ink` | `#86672F` (dark `#D9BE8C`) | Gold-coloured **text**: capacity labels, slot names, numbered terms. |
-| Gold light | `#E9D6B3` | Eyebrow text on maroon. (`#F1E3CC` for secondary text on selected maroon slots.) |
-| `--soft` | `#F4ECDD` (dark `#33291C`) | Hover background, "current step", quota-full, waiting pill. |
+| `--black` | `#1D1D1B` Music Black | The header band, primary buttons, selected and own bookings, badges, headings. |
+| `--gold` | `#CDAC72` Gold | The stave, rules under black strips, free-slot borders, the active tab underline, focus rings on inputs, label text on Music Black. |
+| `--grey` | `#575756` Text Grey | All body text. |
+| `--gold-20` | `#F5EEE3` | Page background (light mode). |
+| `--gold-40` | `#EBDEC7` | Borders and dividers. |
+| `--black-80/60/20` | `#4A4A48` / `#777776` / `#D2D2D1` | Dark-mode lines, form field borders, hatching on closed or booked slots. |
+| `--hl-green` / `--hl-red` | `#AFCA0A` / `#E4003A` | Campaign highlights, used only as dots, left borders and the destructive button outline. **Never as text colour.** |
 
-### Neutrals
+Colours to avoid: maroon or the School red, purples and blues (Boarding), teal (Sixth Form).
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#F6F3EF` | `#170F10` | Page background, inputs. Warm off-white — never pure grey. |
-| `--card` / `--paper` | `#FFFFFF` | `#221819` | Cards, header bar. |
-| `--ink` | `#2B1B1C` | `#F2EAE4` | Body text. Warm near-black, never `#000`. |
-| `--mut` | `#6F5E5D` | `#B5A5A1` | Secondary text, hints, footer. |
-| `--line` | `#E4DAD1` | `#3A2B2C` | Borders and dividers. |
-| `--acc-text` | `#8B292B` | `#E6A79F` | Headings and maroon-coloured text (lightens in dark mode for contrast). |
-| `--shut` / `--shut-ink` | `#EEE8E2` / `#857774` | `#2C2122` / `#9C8B88` | Closed or full slots (disabled). |
+**Contrast:** white on Music Black 16.9:1; Gold on Music Black 7.8:1; Music Black on white 16.9:1; Text Grey on white 7.2:1; Text Grey on Gold 20% 6.3:1. **Gold on white is 2.2:1: never use it for text.**
 
-### Status
-
-| Token | Light | Use |
-|---|---|---|
-| `--ok-bg` / `--ok-ink` | `#E3F1E7` / `#25573A` | Success messages, "Free" text, confirmed pills, completed steps. |
-| `--bad-bg` / `--bad` | `#FBE5E2` / `#A3271F` | Errors, cancel/destructive buttons. |
-
-Green is the only non-brand hue allowed, and only for "available / success". Red errors use a brighter red than maroon so they're never confused with the brand.
-
-### Contrast (checked)
-
-| Pair | Ratio | Verdict |
-|---|---|---|
-| White on maroon | 8.6 : 1 | ✅ Any size |
-| `#E9D6B3` on maroon | 6.0 : 1 | ✅ |
-| Maroon on `--bg` | 7.8 : 1 | ✅ |
-| `--ink` on `--bg` | 14.9 : 1 | ✅ |
-| `--mut` on `--bg` | 5.5 : 1 | ✅ |
-| `--gold-ink` on white | 5.3 : 1 | ✅ |
-| `--maroon-ink` on gold | 6.7 : 1 | ✅ |
-| **Gold `#C8A877` on white** | **2.3 : 1** | ❌ Never use gold for text on light backgrounds — use `--gold-ink`. |
-| `--gold-ink` on `--soft` | 4.5 : 1 | ⚠️ Borderline. Fine at 14px+ bold; the 11.5px "waiting" pill is a known edge case. |
-| `--shut-ink` on `--shut` | 3.5 : 1 | Acceptable only because these slots are disabled. |
-
-New colour pairings must reach **4.5 : 1** for normal text (WCAG AA).
-
----
+**Dark mode** (`prefers-color-scheme: dark`): page Music Black, panels `#2A2A28`, text Black 20%, selected and own bookings and primary buttons turn Gold with Music Black text.
 
 ## 4. Typography
 
-Loaded from Google Fonts:
-`Cinzel:wght@500;600` and `Montserrat:wght@400;500;600;700` (TV board also loads Cinzel 700 and Montserrat 800).
+No web fonts. The school's own typefaces, with fallbacks:
 
 | Token | Stack | Use |
 |---|---|---|
-| `--f-display` | `"Cinzel","Trajan Pro",Georgia,serif` | Headings (h1–h3), the selected date, fieldset legends, numbered terms, the signature field. Cinzel is the closest web font to the wordmark's classical capitals. |
-| `--f-ui` | `"Montserrat","Gotham","Helvetica Neue",Arial,sans-serif` | Everything else. Montserrat matches the geometric "SCHOOL" lettering. |
+| `--f-head` | `"Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif` | Headings, room names, the date, the typed signature. Regular weight, sentence case. |
+| `--f-ui` | `Arial, "Helvetica Neue", Helvetica, sans-serif` | Everything else. |
 
-| Style | Spec |
-|---|---|
-| Body | 15px / 1.5, Montserrat 400 |
-| Page title (h1) | Cinzel 600, `clamp(24px,4vw,32px)`, letter-spacing .02em, white on maroon band |
-| h2 / h3 | Cinzel 600, 19px / 16px, `--acc-text`, letter-spacing .02em, `text-wrap:balance` |
-| Eyebrow | 11–11.5px, UPPERCASE, letter-spacing .14–.16em, weight 600 |
-| Labels | 13px, weight 600 |
-| Buttons | 14px, weight 600 |
-| Small labels / badges | 10.5–11.5px, weight 600–700, UPPERCASE with letter-spacing .08–.1em |
-| Times & counts | `font-variant-numeric: tabular-nums` |
+- Body 15px / 1.55 Arial in Text Grey; labels 13px bold in Music Black.
+- Labels and navigation: Arial bold capitals, letter-spacing .12–.18em, 11–12.5px. Use sparingly: the band label, tabs, timetable column heads, black strip labels, badges.
+- Times and counts use `font-variant-numeric: tabular-nums`.
+- Trajan is for designed print only, not the app.
 
-Cinzel is for short display text only — never paragraphs, buttons or form text. Emails fall back to Georgia (headings) and Helvetica/Arial (body).
-
----
-
-## 5. Layout & shape
+## 5. Layout and components
 
 | Element | Rule |
 |---|---|
-| Page width | `.wrap` max 66rem, 16px side gutter. No horizontal scroll at phone width. |
-| Header | White bar with crest + wordmark, **3px gold bottom border**, then a maroon gradient band (`--maroon` → `--maroon-deep`) with eyebrow "Music Department" and the page h1. |
-| Cards | `--card`, 1px `--line` border, radius 12px, padding 18px, soft warm shadow `--shadow`. |
-| Formal cards | (Induction, agreement, confirm booking) 1.5px gold border, maroon header strip with 3px gold underline, eyebrow + white h2/h3, crest optional at 52px. |
-| Radii | Buttons/pills/badges: 999px. Cards: 12px. Slots/messages: 10px. Inputs: 8px. |
-| Spacing | Gaps of 6, 8, 10, 12, 14, 16px; 16px between cards. |
-| Footer | Centred, 12.5px, `--mut`: "Sexey's School Music Department · Problems with a booking? Speak to a member of the Music staff." |
+| Header | White bar: account name and Log out on the left, school lockup on the right. Then the Music Black band: Gold label "Sexey's Music", Palatino h1, the stave. |
+| Tabs | Arial capitals, no fill; the current tab has a 3px Gold underline. |
+| Panels | White, 1px `--gold-40` border, 6px radius, no shadow. |
+| Black strips | Confirm booking, induction, agreement, registration: Music Black header, Gold label, white Palatino heading, 3px Gold rule beneath. |
+| Timetable | One panel: rooms down the side, Break and Lunch across the top. On phones each room becomes a row of two cells with the session name and time inside. |
+| Week strip | Monday to Friday of the week shown; the current day is filled Music Black. |
+| Buttons | Pill-shaped. Primary: Music Black, white text, hover Gold with black text. Secondary: outline. Destructive: red outline, black text, hover red fill with white text. |
+| Inputs | 1px Black 60% border, 4px radius; focus is a black border with a 3px Gold ring. |
+| Focus | `outline: 3px solid var(--focus)` (black in light mode, Gold in dark). Never remove it. |
+| Status | Pills and chips are black text with a coloured dot: green done, Gold waiting, red missing. Messages have a 5px green or red left border and black text. |
+| Footer | Centred, 12.5px: "Problem with a booking? Speak to a member of the Music staff." |
 
----
+**Slot states** (identical on the site, TV board and legends):
 
-## 6. Components
-
-**Buttons** (pill-shaped, 999px radius)
-- Primary: maroon fill, white text → hover `--maroon-deep`.
-- Secondary (`.alt`): card fill, `--line` border → hover gold border + `--soft`.
-- Destructive (`.bad`): transparent, red border and text → hover red fill, white text.
-- On the white header (Log out): white fill, maroon text, gold border.
-- Icon buttons (day arrows): 40×40 circle.
-
-**Inputs** — 1.5px `--line` border, radius 8px, `--bg` fill. Focus: gold border + `0 0 0 3px rgba(200,168,119,.3)` glow. Checkboxes use `accent-color: var(--maroon)`.
-
-**Focus** — every interactive element shows `outline: 3px solid var(--gold); outline-offset: 2px` on `:focus-visible`. Never remove it.
-
-**Tabs** — transparent muted pills; hover `--soft`; active is maroon fill + white.
-
-**Booking slots** — the core visual language, kept identical on the site, TV board and legend:
 | State | Look |
 |---|---|
-| Free | White, **gold** border, gold-ink name, green "Free" |
-| Selected / mine | **Maroon** fill, white text, `#F1E3CC` secondary |
-| Closed / full | `--shut` fill, no border, `--shut-ink` text (TV: diagonal stripes) |
-| Past (TV) | Faded to ~38% opacity |
-| Current session (TV) | 6px gold outline |
+| Free | White, Gold border, black text |
+| Selected / mine | Music Black fill, white text (Gold in dark mode) |
+| Booked / closed | White with fine grey diagonal hatching, grey text on a white patch |
+| Past (TV) | Faded to about 38% |
+| Current session (TV) | 6px Gold outline |
 
-**Messages** — 4px left border; green for success, red for errors; `role="status"`.
+## 6. Channels
 
-**Pills & badges** — badge: maroon, white, uppercase 10.5px. Status pills: green (confirmed), soft/gold-ink (waiting). Chips: green / red.
+**Foyer TV board (`display.html`):** fixed 1920×1080 stage. Music Black header with the Gold label, Palatino 76px title, clock and a 2px stave across the full width. Room names in Palatino; booked names in Arial bold 44px. School lockup bottom right in the white footer. Session times in `SESS` must match `SN` in `index.html`.
 
-**Steps** — numbered circles; current step maroon circle on `--soft`; completed shows ✓ in green.
+**Email:** table layout and inline raw hex. Page `#F5EEE3`, white card with `#EBDEC7` border, Music Black header with a 3px `#CDAC72` rule, Gold label "Sexey's Music", Palatino title, Arial body in `#575756`, Music Black pill button with white text. Redeploy the Edge Function after any change.
 
----
+## 7. Motion and print
 
-## 7. Dark mode, motion & print
+- Transitions only on button colour and border (.12s), inside `prefers-reduced-motion: no-preference`. Scrolling to the confirm panel is instant when reduced motion is on.
+- Print hides the account controls, black band, tabs, steps, buttons, footer and messages.
 
-- Dark mode via `@media (prefers-color-scheme: dark)` redefining the tokens above. Maroon and gold stay the same; text, surfaces and `--acc-text` / `--gold-ink` lighten. Any new token must get a dark value.
-- Transitions only on button background/border (.12s), inside `prefers-reduced-motion: no-preference`.
-- Print hides account controls, the maroon band, tabs, steps, action buttons, footer and messages; cards lose their shadow.
+## 8. Checklist for any change
 
----
-
-## 8. Channel-specific notes
-
-**Foyer TV board (`display.html`)** — fixed 1920×1080 stage scaled to fit; maroon gradient header with 6px gold underline; Cinzel room and column names; large Montserrat 800 names. Text sizes are 3–4× the site's. Session times in `SESS` must match `SN` in `index.html`.
-
-**Emails** — table layout, inline styles, raw hex values: page `#F6F3EF`, card white with `#E4DAD1` border and 12px radius, maroon header with 3px gold underline, `#E9D6B3` eyebrow "Sexey's School · Music Department", Georgia title, maroon pill button with white text, muted `#6F5E5D` footnote.
-
----
-
-## 9. Checklist for any new client-facing change
-
-1. Uses the CSS variables in §3, not new hex values.
-2. Headings in Cinzel, everything else in Montserrat.
-3. Gold is used for lines/accents; gold-coloured text uses `--gold-ink`.
-4. New colour pairs hit 4.5 : 1 contrast; tested in light and dark mode.
-5. Free = gold outline, mine/selected = maroon, closed = grey — on every screen.
-6. Works at phone width with a visible gold focus ring.
-7. Session times, limits and rules match the Supabase functions and migrations (e.g. `WEEKLY_LIMIT` / `EXAM_LIMIT` ↔ `practice_check_booking`).
-8. Change committed to GitHub; any database part applied in Supabase and recorded in `supabase/migrations`.
-
-*Source of truth: `index.html` lines 8–190, `display.html` styles, and `band-invite-email/index.ts` in `OMHMus/Music-Department-Booking-System` (commit `a31d522`, 4 Oct 2026).*
+1. Colours come from the tokens in §3; no new hex values.
+2. Palatino for headings, Arial for everything else.
+3. No Gold or campaign-colour text on light backgrounds.
+4. New colour pairs reach 4.5:1 for text; checked in light and dark mode.
+5. Free = Gold border, mine = Music Black, booked/closed = hatched, on every screen.
+6. Works at phone width with a visible focus ring.
+7. Session times, limits and rules match the Supabase functions and migrations (`WEEKLY_LIMIT` / `EXAM_LIMIT` ↔ `practice_check_booking`).
+8. Committed to GitHub; any database part applied in Supabase and recorded in `supabase/migrations`.

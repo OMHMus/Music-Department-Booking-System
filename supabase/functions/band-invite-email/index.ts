@@ -45,18 +45,18 @@ function buildEmail(d: { band: string; inviter: string; has_account: boolean }) 
   const stepsText = d.has_account
     ? `1. Log in to the Sexey's practice room booking site.\n2. Open My bands and accept (or decline) the invitation.`
     : `1. Go to the booking site and create an account with this school email address.\n2. Complete the registration and wait for a member of the Music staff to approve you.\n3. Log in, open My bands and accept the invitation.`;
-  const html = `<!doctype html><html><body style="margin:0;background:#F6F3EF;font-family:Montserrat,Helvetica,Arial,sans-serif;color:#2B1B1C">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F3EF;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #E4DAD1">
-<tr><td style="background:#8B292B;color:#ffffff;padding:18px 24px;border-bottom:3px solid #C8A877">
-<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#E9D6B3;font-weight:bold">Sexey's School · Music Department</div>
-<div style="font-family:Georgia,serif;font-size:22px;margin-top:4px">Practice Room Booking</div></td></tr>
+  const html = `<!doctype html><html><body style="margin:0;background:#F5EEE3;font-family:Arial,Helvetica,sans-serif;color:#575756">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5EEE3;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:6px;overflow:hidden;border:1px solid #EBDEC7">
+<tr><td style="background:#1D1D1B;color:#ffffff;padding:20px 24px;border-bottom:3px solid #CDAC72">
+<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#CDAC72;font-weight:bold">Sexey's Music</div>
+<div style="font-family:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-size:24px;margin-top:4px">Practice room booking</div></td></tr>
 <tr><td style="padding:24px">
-<p style="font-size:17px;margin:0 0 16px"><b>${esc(d.inviter)}</b> is inviting you to join the band <b>${esc(d.band)}</b>.</p>
+<p style="font-size:17px;margin:0 0 16px;color:#1D1D1B"><b>${esc(d.inviter)}</b> is inviting you to join the band <b>${esc(d.band)}</b>.</p>
 <p style="margin:0 0 8px">Bands can book practice rooms to rehearse together once every member has accepted.</p>
 <ol style="padding-left:20px;margin:0 0 20px">${steps.map((s) => `<li style="margin:0 0 6px">${s}</li>`).join("")}</ol>
-<p style="margin:0 0 20px"><a href="${SITE}" style="display:inline-block;background:#8B292B;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${d.has_account ? "Open the booking site" : "Create your account"}</a></p>
-<p style="font-size:13px;color:#6F5E5D;margin:0">If you weren't expecting this, you can ignore this email or decline in My bands.</p>
+<p style="margin:0 0 20px"><a href="${SITE}" style="display:inline-block;background:#1D1D1B;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${d.has_account ? "Open the booking site" : "Create your account"}</a></p>
+<p style="font-size:13px;color:#575756;margin:0">If you weren't expecting this, you can ignore this email or decline in My bands.</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `${d.inviter} is inviting you to join the band ${d.band}.\n\n${stepsText}\n\n${SITE}\n\nIf you weren't expecting this, you can ignore this email.`;
   return { subject, html, text };
