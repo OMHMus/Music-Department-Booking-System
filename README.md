@@ -17,3 +17,13 @@ When a band leader invites someone, the booking site asks this Supabase Edge Fun
 * **Email service:** [Brevo](https://www.brevo.com) (free plan, 300 emails a day). Set these secrets in Supabase → Edge Functions → Secrets: `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` (a sender address verified in Brevo). Optional: `SITE_URL`.
 * **Until those are set**, invites still work: pupils chosen from the list see the invitation in My bands, and email invites open the leader's own email app with the same message ready to send.
 * **Redeploy after editing:** the deployed function must match `index.ts` in this folder.
+
+## Kit inventory and gig kit lists (`kit.html`) – staff only
+
+What the department owns, what state it is in, and what to take to each gig. **No pupil-facing part, ever:** don't link to it from `index.html` or `display.html`. The page file itself is public like the rest of the site, but it holds no data. Every `kit_` table refuses anyone whose profile isn't `role = 'staff'` (`supabase/migrations/20261222_kit_inventory.sql`).
+
+* **Set up once:** run that migration in Supabase → SQL Editor, then open `kit.html` and log in with a staff account from the booking site.
+* **Equipment** is recorded by *kind* ("Vocal microphone"), which is how lists match need to stock. Rows can be pasted from Excel, and everything exports to CSV. Condition changes keep a dated history.
+* **Kit list** = players + ensembles + tech set-ups + changes for that gig, minus what the venue has. If acts play in turn, it takes the most any one act needs instead of adding them up. Kit that is broken, missing or on loan isn't counted, nor is kit needed by another gig on the same date.
+* **Staff access** is given on the Staff tab. It is the same staff role as the booking site.
+* `assets/vendor/supabase-2.45.4.js` is the unmodified browser build from npm (`@supabase/supabase-js`, MIT).

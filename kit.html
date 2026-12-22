@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Kit – Sexey's Music staff</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="theme-color" content="#1D1D1B">
+<!-- STAFF ONLY. Never link to this page from index.html or display.html. The real lock is in the database:
+     supabase/migrations/20261222_kit_inventory.sql refuses every kit table to anyone whose profile isn't staff. -->
+<style>
+/* Tokens and shared components are copied from index.html. See BRAND.md. */
+:root{
+  --black:#1D1D1B;--gold:#CDAC72;--grey:#575756;
+  --gold-80:#D7BD8E;--gold-40:#EBDEC7;--gold-20:#F5EEE3;--black-80:#4A4A48;--black-60:#777776;--black-20:#D2D2D1;
+  --hl-green:#AFCA0A;--hl-red:#E4003A;
+  --bg:var(--gold-20);--card:#FFFFFF;--ink:var(--black);--text:var(--grey);--line:var(--gold-40);--field:var(--black-60);
+  --sel-bg:var(--black);--sel-ink:#FFFFFF;--sel-sub:var(--gold);
+  --btn-bg:var(--black);--btn-ink:#FFFFFF;--btn-hov:var(--gold);--btn-hov-ink:var(--black);
+  --focus:var(--black);--hatch:var(--black-20);
+  --f-head:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif;
+  --f-ui:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:var(--black);--card:#2A2A28;--ink:#FFFFFF;--text:var(--black-20);--line:var(--black-80);--field:var(--black-60);
+  --sel-bg:var(--gold);--sel-ink:var(--black);--sel-sub:var(--black-80);
+  --btn-bg:var(--gold);--btn-ink:var(--black);--btn-hov:#FFFFFF;--btn-hov-ink:var(--black);
+  --focus:var(--gold);--hatch:var(--black-80);color-scheme:dark}
+  .band{border-bottom:1px solid var(--line)}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 var(--f-ui);background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:62rem;margin:0 auto;padding-inline:20px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+b,strong{color:var(--ink)}
+
+/* White header: account on the left, school logo top right (Music logo to replace it once final artwork exists) */
+.brand{background:#fff;color:var(--grey)}
+.brand .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:14px}
+.lockup{order:2;display:flex;align-items:center;gap:12px;text-decoration:none;margin-left:auto}
+.lockup .crest{height:54px;width:auto}.lockup .wm{height:38px;width:auto}
+@media (max-width:480px){.lockup{gap:8px}.lockup .crest{height:40px}.lockup .wm{height:27px}.acct{gap:8px;font-size:13px}.acct #who{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.acct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.acct #who{font-weight:700;color:var(--black)}
+.brand .acct button{background:#fff;color:var(--black);border:1px solid var(--black-60);padding:.35rem .9rem;font-size:13px}
+.brand .acct button:hover{background:var(--black);color:#fff;border-color:var(--black)}
+.brand .acct button:focus-visible{outline-color:var(--black)}
+
+/* Music Black band with the gold stave: the one decorative element on the page */
+.band{background:var(--black);color:#fff}
+.band .wrap{padding-block:26px 22px}
+.band .label{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.band h1{font-family:var(--f-head);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:6px 0 20px;text-wrap:balance}
+.stave{height:25px;background:repeating-linear-gradient(to bottom,var(--gold) 0 1px,transparent 1px 6px)}
+main.wrap{padding-block:28px 56px}
+
+/* Controls */
+button{background:var(--btn-bg);color:var(--btn-ink);border:1.5px solid transparent;border-radius:999px;padding:.55rem 1.2rem;cursor:pointer;font-weight:700;font-size:14px}
+button:hover{background:var(--btn-hov);color:var(--btn-hov-ink)}
+button:disabled{opacity:.5;cursor:progress}
+button[disabled][title]{cursor:not-allowed}
+button.alt{background:transparent;color:var(--ink);border-color:var(--field)}
+button.alt:hover{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.bad{background:transparent;color:var(--ink);border-color:var(--hl-red)}
+button.bad:hover{background:var(--hl-red);color:#fff}
+input,select,textarea{padding:.55rem .7rem;border:1px solid var(--field);border-radius:4px;background:var(--card);max-width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--gold)}
+input[type=checkbox]{accent-color:var(--black);width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:700;color:var(--ink);gap:.35rem}
+.row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end}
+
+/* Tabs: capitals with a gold underline for the page you are on */
+nav{display:flex;gap:4px 22px;flex-wrap:wrap;margin:0 0 24px;border-bottom:1px solid var(--line)}
+nav button{background:none;color:var(--text);border:0;border-radius:0;padding:10px 0 9px;margin-bottom:-1px;border-bottom:3px solid transparent;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
+nav button:hover{background:none;color:var(--ink);border-bottom-color:var(--line)}
+nav button.on{color:var(--ink);border-bottom-color:var(--gold)}
+
+/* Panels */
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin-bottom:18px}
+h2,h3{font-family:var(--f-head);font-weight:400;color:var(--ink);margin:0 0 10px;text-wrap:balance;line-height:1.2}
+h2{font-size:23px}h3{font-size:18px}
+.mut{color:var(--text);font-size:13.5px}
+.item{display:flex;gap:.6rem 1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.8rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.item:last-child{border-bottom:0}
+.item>span:first-child{min-width:0;flex:1 1 16rem}
+#msg{padding:.75rem 1rem;border-radius:4px;margin-bottom:18px;display:none;font-weight:700;color:var(--ink);background:var(--card);border-left:5px solid}
+#msg.ok{display:block;border-color:var(--hl-green)}
+#msg.err{display:block;border-color:var(--hl-red)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hl-green);flex:none}
+.pill.wait::before{background:var(--gold)}.pill.no::before{background:var(--hl-red)}
+textarea{width:100%}
+nav a{color:var(--text);text-decoration:none;padding:10px 0 9px;margin-bottom:-1px;border-bottom:3px solid transparent;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+nav a:hover{color:var(--ink);border-bottom-color:var(--line)}
+nav a.on{color:var(--ink);border-bottom-color:var(--gold)}
+main a{color:var(--ink)}
+.login{max-width:26rem}.login form{display:flex;flex-direction:column;gap:14px;align-items:flex-start}.login label,.login input{width:100%}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{margin:0}.acts{display:flex;gap:8px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:14px;align-items:start}
+.form label>input,.form label>select{width:100%}.form .full{grid-column:1/-1}
+.form .hint,.hint{font-weight:400;color:var(--text);font-size:12.5px}
+.sm{padding:.3rem .8rem;font-size:13px}
+.num{width:5rem}
+.check{flex-direction:row;align-items:center;gap:0;font-weight:400}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.stats button{background:var(--card);color:var(--ink);border-color:var(--line);border-radius:6px;text-align:left;font-weight:400;font-size:13px;padding:8px 14px;min-width:7rem}
+.stats button:hover{border-color:var(--ink)}
+.stats b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stats button.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg)}.stats button.on b{color:inherit}
+.filters{margin-bottom:14px}.filters input[type=search]{width:min(22rem,100%)}.filters label:first-child{flex:1 1 15rem}
+.filters label:first-child input{width:100%}
+.cat{font-family:var(--f-ui);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cat:first-child{margin-top:0}
+.item .t{overflow-wrap:anywhere}.item .t b{font-size:15.5px}
+.where{flex:0 1 11rem}@media (min-width:760px){.where{flex-shrink:0}.where+.pill{flex:0 0 14rem;white-space:normal}}
+.lines{list-style:none;margin:0 0 14px;padding:0}
+.lines li{display:flex;align-items:center;gap:10px;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.lines li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sheet{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sheet th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.sheet td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sheet .n{text-align:center;white-space:nowrap}
+.sheet .bring{font-weight:700;color:var(--ink);font-size:17px}
+.sheet input[type=checkbox]{margin:0;width:22px;height:22px}
+.sheet .cat td{padding:16px 8px 6px}
+.sheet .none{opacity:.75}
+.pick{font-size:13px;margin:2px 0 0;padding:0;list-style:none}
+.warn{border-left:5px solid var(--hl-red);padding-left:14px}
+.adj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12.5px}
+.adj button{width:30px;height:30px;padding:0;font-size:16px}
+.ponly{display:none}
+details>summary{cursor:pointer;font-weight:700;color:var(--ink)}details[open]>summary{margin-bottom:12px}
+@media (max-width:600px){.sheet .opt{display:none}.sheet td,.sheet th{padding-inline:5px}.card{padding:16px 14px}}
+@media print{
+  :root{--bg:#FFFFFF;--card:#FFFFFF;--ink:var(--black);--text:var(--grey);--line:var(--gold-40);--field:var(--black-60);color-scheme:light}
+  .brand .acct,.band,nav,footer,#msg,.noprint,.acts,.adj{display:none!important}.ponly{display:block}
+  body{background:#fff;font-size:12px}main.wrap{padding:0;max-width:none}.card{border:0;padding:0;break-inside:auto}
+  .sheet tr{break-inside:avoid}.sheet .opt{display:table-cell}.sheet td{padding:5px 6px}}
+footer{font-size:12.5px;text-align:center;padding-block:0 32px}
+@media (prefers-reduced-motion:no-preference){button{transition:background .12s,border-color .12s,color .12s}}
+</style></head><body>
+<header class="brand"><div class="wrap">
+  <a class="lockup" href="kit.html" aria-label="Kit home"><img class="crest" src="assets/crest.png" alt=""><img class="wm" src="assets/wordmark.png" alt="Sexey's School"></a>
+  <div class="acct"><span id="who"></span><button id="out" hidden>Log out</button></div>
+</div></header>
+<section class="band"><div class="wrap"><div class="label">Sexey's Music staff</div><h1>Kit</h1><div class="stave" aria-hidden="true"></div></div></section>
+<main class="wrap"><div id="msg" role="status"></div><div id="app"><p class="mut">Loading…</p></div></main>
+<footer>For Music staff only.</footer>
+<script src="assets/vendor/supabase-2.45.4.js"></script>
+<script>
+// Publishable (anon) key ONLY. Never put a service-role/secret key here.
+const SB_URL='https://cukylemtaiogtfnwuwgq.supabase.co', SB_KEY='sb_publishable_u0vyX_4O8UIEHhSm-f3wmg_oT8bNymk';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=r=>{if(r.error)throw r.error;return r.data};
+const nul=s=>String(s??'').trim()||null, same=(a,b)=>String(a??'').trim().toLowerCase()===String(b??'').trim().toLowerCase();
+const byName=(a,b)=>String(a.name??'').localeCompare(String(b.name??''),'en-GB',{numeric:true,sensitivity:'base'});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const COND={good:['Good',''],worn:['Usable, needs attention','wait'],repair:['Needs repair','no'],missing:['Missing','no']};
+const KIND={player:'Player',ensemble:'Ensemble',rig:'Tech set-up'}, KINDS={player:'Players',ensemble:'Ensembles',rig:'Tech set-ups'};
+let me=null, D=null, edit=null, F={text:'',cat:'',state:''}, seq=0;
+
+function flash(t,bad){const m=$('#msg');m.textContent=t||'';m.className=t?(bad?'err':'ok'):'';if(t)m.scrollIntoView({block:'nearest'})}
+const errText=e=>{const m=String(e?.message||e||''),c=e?.code;
+  if(/timeout|deadline|Failed to fetch|NetworkError|AuthRetryableFetchError/i.test(m+' '+(e?.name||'')))return'Could not reach the kit database. Check the network and try again. Your last change may not have been saved.';
+  if(/Invalid login credentials/i.test(m))return'That email or password is not right. Please check and try again.';
+  if(c==='PGRST205'||c==='42P01')return'The kit database has not been set up yet. Run supabase/migrations/20261222_kit_inventory.sql in Supabase.';
+  if(c==='42501')return'This page is for Music staff only.';
+  if(c==='23503')return'That is still used somewhere (equipment, a set-up, a venue or a gig), so it can\'t be deleted. Remove it from there first.';
+  if(c==='23505')return/kit_items_tag/.test(m)?'Another item already has that label number.':'There is already one with that name.';
+  if(c==='23502')return'Please give it a name.';
+  if(/kit_items_unusable/.test(m))return'The number that can\'t be used must be between 0 and the quantity.';
+  return m};
+const fail=e=>flash(errText(e),true);
+
+// ------------------------------------------------------------- data
+async function all(table,keys){ // Supabase returns at most 1,000 rows a time
+  const out=[];
+  for(let from=0;;from+=1000){let r=sb.from(table).select('*');for(const k of keys)r=r.order(k);
+    const rows=q(await r.range(from,from+999));out.push(...rows);if(rows.length<1000)return out}
+}
+async function load(){
+  const T={types:['id'],items:['id'],setups:['id'],setup_lines:['setup_id','type_id'],setup_parts:['setup_id','part_id'],
+    venues:['id'],venue_lines:['venue_id','type_id'],gigs:['id'],gig_setups:['gig_id','setup_id'],gig_lines:['gig_id','type_id']};
+  const n=++seq, rows=await Promise.all(Object.entries(T).map(([k,o])=>all('kit_'+k,o)));
+  if(n!==seq)return false; // a newer load has started
+  const d=Object.fromEntries(Object.keys(T).map((k,i)=>[k,rows[i]]));
+  d.type=new Map(d.types.map(t=>[t.id,t]));d.setup=new Map(d.setups.map(s=>[s.id,s]));
+  D=d;return true;
+}
+const typeName=id=>D.type.get(id)?.name??'?', cats=()=>[...new Set(D.types.map(t=>t.category))].sort();
+const usable=i=>(i.condition==='good'||i.condition==='worn')&&!i.loaned_to?i.quantity-i.unusable:0;
+async function ensureType(name,category){
+  name=nul(name);if(!name)throw new Error('Say what kind of kit it is.');
+  const t=D.types.find(t=>same(t.name,name));if(t)return t.id;
+  const n=q(await sb.from('kit_types').insert({name,category:nul(category)||'Other'}).select().single());
+  D.types.push(n);D.type.set(n.id,n);return n.id;
+}
+const whole=(v,min=1)=>{const n=Number(v);if(!Number.isInteger(n)||n<min||n>9999)throw new Error(`Numbers must be whole, from ${min} to 9999.`);return n};
+
+// ------------------------------------------------------------- kit list
+// Need for one set-up: its own lines plus, for an ensemble, those of each player in it
+function setupNeed(id){
+  const m=new Map(),add=(sid,x)=>D.setup_lines.filter(l=>l.setup_id===sid).forEach(l=>m.set(l.type_id,(m.get(l.type_id)||0)+l.qty*x));
+  add(id,1);D.setup_parts.filter(p=>p.setup_id===id).forEach(p=>add(p.part_id,p.qty));return m;
+}
+// need = players + ensembles (added up, or the largest of each kind if they play in turn) + tech set-ups + changes
+// bring = need - what the venue has (unless told to use ours)
+function gigNeed(g){
+  const acts=new Map(),fixed=new Map();
+  for(const s of D.gig_setups.filter(s=>s.gig_id===g.id)){
+    const rig=D.setup.get(s.setup_id)?.kind==='rig';
+    for(const [t,n] of setupNeed(s.setup_id)){
+      if(rig)fixed.set(t,(fixed.get(t)||0)+n*s.qty);
+      else acts.set(t,g.turns?Math.max(acts.get(t)||0,n):(acts.get(t)||0)+n*s.qty);
+    }
+  }
+  const at=new Map(D.venue_lines.filter(l=>l.venue_id===g.venue_id).map(l=>[l.type_id,l.qty]));
+  const ch=new Map(D.gig_lines.filter(l=>l.gig_id===g.id).map(l=>[l.type_id,l]));
+  return [...new Set([...acts.keys(),...fixed.keys(),...ch.keys()])].map(t=>{
+    const c=ch.get(t)||{extra:0,own:false,packed:0,returned:false}, base=(acts.get(t)||0)+(fixed.get(t)||0);
+    const need=Math.max(0,base+c.extra), venue=at.get(t)||0;
+    return{type:t,base,need,venue,bring:c.own?need:Math.max(0,need-venue),...{extra:c.extra,own:c.own,packed:c.packed,returned:c.returned}};
+  }).filter(l=>l.need||l.base||l.extra);
+}
+function kitList(g){
+  const clash=new Map();
+  for(const o of D.gigs)if(o.id!==g.id&&o.gig_date===g.gig_date)for(const l of gigNeed(o))if(l.bring)clash.set(l.type,(clash.get(l.type)||0)+l.bring);
+  return gigNeed(g).map(l=>{
+    const stock=D.items.filter(i=>i.type_id===l.type&&usable(i)).sort((a,b)=>(a.condition==='worn')-(b.condition==='worn')||byName(a,b));
+    const have=stock.reduce((n,i)=>n+usable(i),0), elsewhere=clash.get(l.type)||0, free=Math.max(0,have-elsewhere);
+    let left=l.bring;const pick=[];
+    for(const i of stock){if(left<=0)break;const n=Math.min(left,usable(i));pick.push([i,n]);left-=n}
+    return{...l,have,elsewhere,short:Math.max(0,l.bring-free),pick,isPacked:l.bring>0&&l.packed>=l.bring};
+  }).sort((a,b)=>{const x=D.type.get(a.type),y=D.type.get(b.type);return x.category.localeCompare(y.category)||byName(x,y)});
+}
+
+// ------------------------------------------------------------- shell
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  me=null;D=null;edit=null;$('#out').hidden=!session;$('#who').textContent='';
+  if(!session)return loginView();
+  try{me=q(await sb.from('profiles').select('id,full_name,role').eq('id',session.user.id).single())}catch(e){app.innerHTML='';return fail(e)}
+  if(me.role!=='staff'){me=null;app.innerHTML='<div class="card login"><h2>Music staff only</h2><p>Your account does not have access to this page.</p></div>';return}
+  $('#who').textContent=me.full_name;
+  await refresh();
+}
+function loginView(){app.innerHTML=`<div class="card login"><h2>Staff log in</h2><form data-f="login">
+  <label>School email<input name="email" type="email" required autocomplete="username"></label>
+  <label>Password<input name="pw" type="password" required autocomplete="current-password"></label><button>Log in</button></form></div>`}
+async function refresh(){try{if(await load())render()}catch(e){if(!D)app.innerHTML='<button data-a="retry">Try again</button>';fail(e)}}
+const route=()=>{const[v,id]=location.hash.slice(1).split('/');return[v||'equipment',id?+id:null]};
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+// Redrawing must never lose what someone is part-way through typing: keep unsaved fields, and the cursor
+const isDirty=el=>el.type==='file'?false:el.tagName==='SELECT'?el.selectedIndex!==Math.max(0,[...el.options].findIndex(o=>o.defaultSelected)):el.value!==el.defaultValue;
+const fields=()=>[...document.querySelectorAll('#view form [name]')].map(el=>[el.form.dataset.f+'/'+(el.form.dataset.id||'')+'/'+el.name,el]);
+let drawn={};
+function render(){
+  if(!me||!D)return;
+  const [v,id]=route(),act=document.activeElement,same=drawn.hash===location.hash&&drawn.edit===edit;
+  const old=same?fields():[],kept=old.filter(([,el])=>isDirty(el)).map(([k,el])=>[k,el.value]),open=same&&[...document.querySelectorAll('#view details')].map(d=>d.open);
+  const focus=act?.id,at=old.find(([,el])=>el===act)?.[0],caret=at&&/^(text|search|textarea)$/.test(act.type)?[act.selectionStart,act.selectionEnd]:null;
+  drawn={hash:location.hash,edit};
+  const V={equipment:[equipmentView,'equipment'],gigs:[gigsView,'gigs'],gig:[gigView,'gigs'],setups:[setupsView,'setups'],setup:[setupView,'setups'],
+    venues:[venuesView,'venues'],venue:[venueView,'venues'],staff:[staffView,'staff']}, cur=V[v]||V.equipment;
+  app.innerHTML=`<nav aria-label="Sections">${[['equipment','Equipment'],['gigs','Gigs and kit lists'],['setups','Players and ensembles'],['venues','Venues'],['staff','Staff']]
+    .map(t=>`<a href="#${t[0]}"${t[0]===cur[1]?' class="on" aria-current="page"':''}>${t[1]}</a>`).join('')}</nav><div id="view"></div>
+    <datalist id="types">${D.types.slice().sort(byName).map(t=>`<option value="${esc(t.name)}">`).join('')}</datalist>
+    <datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <datalist id="locs">${[...new Set(D.items.map(i=>i.location).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+  cur[0](id);
+  if(open){const d=document.querySelectorAll('#view details');if(d.length===open.length)d.forEach((x,i)=>x.open=open[i])}
+  const now=new Map(fields());
+  for(const[k,val]of kept){const el=now.get(k);if(el)el.value=val}
+  const f=now.get(at)||(focus&&document.getElementById(focus));
+  if(f&&f!==document.body){f.focus({preventScroll:true});if(caret)f.setSelectionRange(...caret)}
+}
+const view=h=>{$('#view').innerHTML=h};
+const gone=(what,back)=>view(`<div class="card"><p>That ${what} no longer exists.</p><a href="#${back}">Back</a></div>`);
+const opts=(o,v)=>o.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v??'')?' selected':''}>${esc(t)}</option>`).join('');
+const fld=(l,n,v,x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+const lineList=(rows,del,empty)=>rows.length?`<ul class="lines">${rows.map(r=>`<li><span>${esc(r.name)}</span>
+  <input class="num" type="number" min="1" max="9999" value="${r.qty}" data-c="${del}" data-id="${r.id}" id="${del}-${r.id}" aria-label="How many: ${esc(r.name)}">
+  <button class="alt sm" data-a="del-${del}" data-id="${r.id}" aria-label="Remove ${esc(r.name)}">Remove</button></li>`).join('')}</ul>`:`<p class="mut">${empty}</p>`;
+const addType=(f,label)=>`<form data-f="${f}" class="row"><label>${label}<input name="type" id="${f}-type" list="types" required autocomplete="off"></label>
+  <label>How many<input class="num" name="qty" type="number" min="1" max="9999" value="1" required></label><button class="alt">Add</button></form>`;
+
+// ------------------------------------------------------------- equipment
+function equipmentView(){
+  const n=f=>D.items.filter(f).reduce((s,i)=>s+i.quantity,0);
+  const stats=[['','Everything',n(()=>1)],['worn','Needs attention',n(i=>i.condition==='worn')],
+    ['repair','Can\'t be used',D.items.reduce((s,i)=>s+(i.condition==='repair'?i.quantity:i.condition==='missing'?0:i.unusable),0)],
+    ['missing','Missing',n(i=>i.condition==='missing')],['loan','On loan',n(i=>i.loaned_to)]];
+  view(`${edit?itemForm():''}
+  <div class="stats noprint">${stats.map(s=>`<button id="st-${s[0]}" data-a="state" data-id="${s[0]}" class="${F.state===s[0]?'on':''}" aria-pressed="${F.state===s[0]}"><b>${s[2]}</b>${s[1]}</button>`).join('')}</div>
+  <div class="card"><div class="head"><h2>Equipment</h2><div class="acts"><button data-a="new-item">Add equipment</button><button class="alt" data-a="print">Print</button></div></div>
+  <div class="row filters noprint"><label>Search<input id="ftext" type="search" value="${esc(F.text)}" placeholder="Name, label, place, pupil…"></label>
+    <label>Category<select id="fcat">${opts([['','All'],...cats().map(c=>[c,c])],F.cat)}</select></label></div>
+  <div id="list"></div></div>
+  <div class="card noprint"><details><summary>Import from or export to a spreadsheet</summary>
+    <p>Copy the rows in Excel, headings included, and paste them here, or choose a CSV file. Only <b>Kind</b> is required. Headings understood: ${COLS.map(c=>c[1]).join(', ')}.</p>
+    <p class="mut">Condition can be: good, worn, repair or missing. Importing always adds new rows; it never changes existing ones.</p>
+    <form data-f="import"><label>Paste here<textarea name="text" rows="5"></textarea></label><p><input type="file" name="file" accept=".csv,.txt,.tsv" aria-label="CSV file"></p>
+    <div class="acts"><button>Import</button><button type="button" class="alt" data-a="export">Export everything (CSV)</button></div></form></details></div>
+  <div class="card noprint"><details id="kinds"${F.kinds?' open':''}><summary>Kinds of kit and categories</summary>
+    <p class="mut">Kit lists match by kind: a singer needs a “Vocal microphone”, so any microphone of that kind will do.</p>
+    ${D.types.slice().sort(byName).map(t=>`<form data-f="type" data-id="${t.id}" class="row item">${fld('Kind','name',t.name,'required')}${fld('Category','category',t.category,'required list="cats"')}
+      <span class="acts"><button class="alt sm">Save</button><button type="button" class="bad sm" data-a="del-type" data-id="${t.id}" aria-label="Delete ${esc(t.name)}">Delete</button></span></form>`).join('')}</details></div>`);
+  listItems();
+  $('#kinds').addEventListener('toggle',e=>{F.kinds=e.target.open});
+}
+function listItems(){
+  const words=F.text.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=D.items.filter(i=>{const t=D.type.get(i.type_id);
+    if(F.cat&&t.category!==F.cat)return false;
+    if(F.state==='loan'?!i.loaned_to:F.state==='repair'?!(i.condition==='repair'||(i.unusable&&i.condition!=='missing')):F.state&&i.condition!==F.state)return false;
+    const h=[t.name,t.category,i.name,i.tag,i.serial,i.location,i.loaned_to,i.fault,i.notes].join(' ').toLowerCase();return words.every(w=>h.includes(w))})
+    .sort((a,b)=>{const x=D.type.get(a.type_id),y=D.type.get(b.type_id);return x.category.localeCompare(y.category)||byName(x,y)||byName(a,b)||a.id-b.id});
+  let cat='';
+  $('#list').innerHTML=rows.map(i=>{const t=D.type.get(i.type_id),c=COND[i.condition],h=t.category===cat?'':`<h3 class="cat">${esc(cat=t.category)}</h3>`;
+    return h+`<div class="item"><span class="t"><b>${i.quantity>1?i.quantity+' × ':''}${esc(t.name)}</b>${i.name?' · '+esc(i.name):''}${i.tag?` · <span class="mut">${esc(i.tag)}</span>`:''}
+      ${i.fault?`<br>${esc(i.fault)}`:''}</span><span class="where mut">${esc(i.location||'No location')}${i.loaned_to?`<br><b>On loan: ${esc(i.loaned_to)}</b>`:''}</span>
+      <span class="pill ${c[1]||(i.unusable?'wait':'')}">${c[0]}${i.unusable?`, ${i.unusable} can't be used`:''}</span>
+      <button class="alt sm noprint" id="ed-${i.id}" data-a="edit-item" data-id="${i.id}" aria-label="Edit ${esc(t.name)} ${esc(i.name||i.tag||'')}">Edit</button></div>`}).join('')
+    ||`<p class="mut">${D.items.length?'Nothing matches.':'Nothing here yet. Add your first item, or import a spreadsheet below.'}</p>`;
+}
+function itemForm(){
+  const i=edit, t=D.type.get(i.type_id);
+  return`<div class="card noprint" id="itemcard"><h2>${i.id?'Edit equipment':'Add equipment'}</h2><form data-f="item" class="form">
+  <label>Kind<input name="type" id="i-type" list="types" required autocomplete="off" value="${esc(t?.name)}"><span class="hint">Pick one, or type a new kind</span></label>
+  <label>Category<input name="category" id="i-cat" list="cats" value="${esc(t?.category)}"${t?' readonly':''}><span class="hint">Set by the kind</span></label>
+  ${fld('Make and model','name',i.name)}${fld('Label or asset number','tag',i.tag)}${fld('Serial number','serial',i.serial)}
+  ${fld('Where it lives','location',i.location,'list="locs"')}
+  ${fld('Quantity','quantity',i.quantity??1,'type="number" min="1" max="9999" required')}
+  <label>Condition<select name="condition">${opts(Object.entries(COND).map(([k,v])=>[k,v[0]]),i.condition||'good')}</select></label>
+  <label>How many can't be used<input name="unusable" type="number" min="0" max="9999" required value="${i.unusable??0}"><span class="hint">For a batch: 3 broken out of 20</span></label>
+  <label>On loan to<input name="loaned_to" value="${esc(i.loaned_to)}"><span class="hint">Leave empty if it's here. Kit on loan is left out of kit lists.</span></label>
+  <label class="full">What's wrong with it<input name="fault" value="${esc(i.fault)}"></label>
+  <label class="full">Notes<textarea name="notes" rows="2">${esc(i.notes)}</textarea></label>
+  <div class="full acts"><button>Save</button><button type="button" class="alt" data-a="cancel-item">Cancel</button>${i.id?`<button type="button" class="alt" data-a="copy-item">Copy as new</button><button type="button" class="bad" data-a="del-item">Delete</button>`:''}</div></form>
+  <div id="hist"></div></div>`;
+}
+async function openItem(i){
+  edit=i;if(route()[0]!=='equipment')location.hash='equipment';render();$('#itemcard').scrollIntoView({block:'start'});$('#i-type').focus({preventScroll:true});
+  if(!i.id)return;
+  try{const h=q(await sb.from('kit_item_log').select('*').eq('item_id',i.id).order('id',{ascending:false}).limit(30));
+    if(edit===i&&$('#hist'))$('#hist').innerHTML=`<details style="margin-top:16px"><summary>Condition history</summary><ul class="lines">${h.map(x=>`<li><span><b>${esc(COND[x.condition][0])}</b>${x.unusable?`, ${x.unusable} can't be used`:''}${x.fault?': '+esc(x.fault):''}<br><span class="mut">${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${x.by_name?' · '+esc(x.by_name):''}</span></span></li>`).join('')}</ul></details>`}catch(e){fail(e)}
+}
+
+// Spreadsheet import and export
+const COLS=[['type','Kind',['type','item','instrument','equipment']],['category','Category',[]],['name','Make and model',['make','model','name','make/model','description']],['tag','Label',['tag','asset','asset number','label or asset number']],
+  ['serial','Serial number',['serial','serial no']],['quantity','Quantity',['qty','number','how many']],['condition','Condition',['state']],['unusable','Can\'t be used',['cant be used','broken']],['fault','What\'s wrong',['whats wrong','fault']],
+  ['location','Location',['where','room','where it lives']],['loaned_to','On loan to',['loan','loaned to']],['notes','Notes',['comments']]];
+function parseTable(s){
+  s=s.replace(/^\ufeff/,'');const first=s.split(/\r?\n/,1)[0],sep=first.includes('\t')?'\t':(first.includes(';')&&!first.includes(',')?';':',');
+  const rows=[];let row=[],c='',quoted=false;
+  for(let i=0;i<s.length;i++){const x=s[i];
+    if(quoted){if(x==='"'){if(s[i+1]==='"'){c+='"';i++}else quoted=false}else c+=x}
+    else if(x==='"'&&c==='')quoted=true;
+    else if(x===sep){row.push(c);c=''}
+    else if(x==='\n'){row.push(c);rows.push(row);row=[];c=''}
+    else if(x!=='\r')c+=x}
+  if(quoted)throw new Error('The spreadsheet has an unclosed quotation mark, so nothing was imported.');
+  row.push(c);rows.push(row);return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean));
+}
+async function importRows(text){
+  const[head,...rows]=parseTable(text);
+  const map=(head||[]).map(h=>COLS.find(c=>same(c[1],h.replace(/’/g,"'"))||c[2].some(a=>same(a,h)))?.[0]);
+  if(!map.includes('type'))throw new Error('The first row must be headings, and one of them must be “Kind”.');
+  const dup=map.find((m,i)=>m&&map.indexOf(m)!==i);if(dup)throw new Error(`Two columns both look like “${COLS.find(c=>c[0]===dup)[1]}”. Rename or remove one.`);
+  if(!rows.length)throw new Error('There are no rows under the headings.');
+  const tags=new Set(D.items.map(i=>i.tag?.toLowerCase()).filter(Boolean)), items=rows.map((r,n)=>{
+    const o={};map.forEach((k,i)=>{if(k)o[k]=nul((r[i]||'').replace(/^'(?=[=+\-@])/,''))});
+    const bad=m=>{throw new Error(`Row ${n+2}: ${m} Nothing was imported.`)};
+    if(!o.type)bad('Kind is empty.');
+    const c=(o.condition||'good').toLowerCase();o.condition=Object.keys(COND).find(k=>k===c||COND[k][0].toLowerCase()===c)||bad(`“${o.condition}” isn't a condition. Use good, worn, repair or missing.`);
+    for(const[k,d,min]of[['quantity',1,1],['unusable',0,0]]){const v=o[k]===null||o[k]===undefined?d:Number(o[k]);if(!Number.isInteger(v)||v<min||v>9999)bad(`“${o[k]}” isn't a whole number.`);o[k]=v}
+    if(o.unusable>o.quantity)bad('More can\'t be used than there are.');
+    if(o.tag){const t=o.tag.toLowerCase();if(tags.has(t))bad(`label “${o.tag}” is already in use.`);tags.add(t)}
+    return o});
+  const fresh=new Map();for(const o of items)if(!D.types.some(t=>same(t.name,o.type))&&!fresh.has(o.type.toLowerCase()))fresh.set(o.type.toLowerCase(),{name:o.type,category:o.category||'Other'});
+  if(fresh.size)D.types.push(...q(await sb.from('kit_types').insert([...fresh.values()]).select()));
+  q(await sb.from('kit_items').insert(items.map(({type,category,...o})=>({...o,type_id:D.types.find(t=>same(t.name,type)).id}))));
+  return items.length;
+}
+function exportCsv(){
+  const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[COLS.map(c=>c[1]),...D.items.map(i=>{const t=D.type.get(i.type_id);return COLS.map(c=>c[0]==='type'?t.name:c[0]==='category'?t.category:i[c[0]])})];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download=`music-kit-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+// ------------------------------------------------------------- players, ensembles, tech set-ups
+function setupsView(){
+  view(`<div class="card"><h2>Players and ensembles</h2><p>Say once what each player or group needs. Kit lists are worked out from this.</p>
+  <form data-f="new-setup" class="row"><label>Name<input name="name" required></label><label>This is a<select name="kind">${opts(Object.entries(KIND))}</select></label><button>Add</button></form></div>
+  ${Object.entries(KINDS).map(([k,t])=>`<div class="card"><h2>${t}</h2>${k==='rig'?'<p class="mut">Things like a PA. These are always added on top, even when acts share kit.</p>':''}${D.setups.filter(s=>s.kind===k).sort(byName).map(s=>{
+    const parts=D.setup_parts.filter(p=>p.setup_id===s.id).map(p=>p.qty+' × '+D.setup.get(p.part_id)?.name), lines=D.setup_lines.filter(l=>l.setup_id===s.id).map(l=>l.qty+' × '+typeName(l.type_id));
+    return`<div class="item"><span><b>${esc(s.name)}</b><br><span class="mut">${esc([...parts,...lines].join(', ')||'Nothing added yet')}</span></span><a href="#setup/${s.id}" aria-label="Open ${esc(s.name)}">Open</a></div>`}).join('')||'<p class="mut">None yet.</p>'}</div>`).join('')}`);
+}
+function setupView(id){
+  const s=D.setup.get(id);if(!s)return gone('set-up','setups');
+  const have=D.setup_parts.filter(p=>p.setup_id===id), pl=D.setups.filter(x=>x.kind==='player'&&!have.some(p=>p.part_id===x.id)).sort(byName);
+  view(`<p><a href="#setups">All players and ensembles</a></p><div class="card"><h2>${esc(s.name)}</h2><p class="mut">${KIND[s.kind]}</p>
+  <form data-f="setup" data-id="${id}" class="form">${fld('Name','name',s.name,'required')}${fld('Notes','notes',s.notes)}<div class="full acts"><button>Save</button><button type="button" class="bad" data-a="del-setup" data-id="${id}">Delete</button></div></form></div>
+  ${s.kind==='ensemble'?`<div class="card"><h2>Who is in it</h2>${lineList(have.map(p=>({id:p.part_id,name:D.setup.get(p.part_id)?.name,qty:p.qty})).sort(byName),'part','No players yet.')}
+    ${pl.length?`<form data-f="add-part" class="row"><label>Player<select name="part">${opts(pl.map(x=>[x.id,x.name]))}</select></label><label>How many<input class="num" name="qty" type="number" min="1" max="9999" value="1" required></label><button class="alt">Add</button></form>`:''}</div>`:''}
+  <div class="card"><h2>${s.kind==='ensemble'?'Extra kit for the whole group':'Kit needed'}</h2>${lineList(D.setup_lines.filter(l=>l.setup_id===id).map(l=>({id:l.type_id,name:typeName(l.type_id),qty:l.qty})).sort(byName),'sline','Nothing added yet.')}${addType('add-sline','Kind of kit')}</div>`);
+}
+
+// ------------------------------------------------------------- venues
+function venuesView(){
+  view(`<div class="card"><h2>Venues</h2><p>Record what each venue already has, and it will be left off the kit list.</p>${D.venues.slice().sort(byName).map(v=>{const l=D.venue_lines.filter(l=>l.venue_id===v.id);
+    return`<div class="item"><span><b>${esc(v.name)}</b>${v.address?' · '+esc(v.address):''}<br><span class="mut">${esc(l.map(l=>l.qty+' × '+typeName(l.type_id)).join(', ')||'No kit recorded there')}</span></span><a href="#venue/${v.id}" aria-label="Open ${esc(v.name)}">Open</a></div>`}).join('')||'<p class="mut">No venues yet.</p>'}
+  <form data-f="new-venue" class="row" style="margin-top:16px"><label>New venue<input name="name" required></label><button>Add</button></form></div>`);
+}
+function venueView(id){
+  const v=D.venues.find(v=>v.id===id);if(!v)return gone('venue','venues');
+  view(`<p><a href="#venues">All venues</a></p><div class="card"><h2>${esc(v.name)}</h2><form data-f="venue" data-id="${id}" class="form">${fld('Name','name',v.name,'required')}${fld('Address','address',v.address)}${fld('Contact','contact',v.contact)}
+  <label class="full">Notes<textarea name="notes" rows="3" placeholder="Parking, load-in, stage size, power…">${esc(v.notes)}</textarea></label><div class="full acts"><button>Save</button><button type="button" class="bad" data-a="del-venue" data-id="${id}">Delete</button></div></form></div>
+  <div class="card"><h2>Kit already there</h2><p class="mut">Only list what stays at the venue. If it is on your equipment list too, it would be counted twice.</p>
+  ${lineList(D.venue_lines.filter(l=>l.venue_id===id).map(l=>({id:l.type_id,name:typeName(l.type_id),qty:l.qty})).sort(byName),'vline','Nothing recorded yet.')}${addType('add-vline','Kind of kit')}</div>`);
+}
+
+// ------------------------------------------------------------- gigs
+const venueOpts=v=>opts([['','Not decided'],...D.venues.slice().sort(byName).map(x=>[x.id,x.name])],v);
+function gigsView(){
+  const row=g=>{const L=kitList(g),b=L.filter(l=>l.bring),s=L.filter(l=>l.short).length,p=b.filter(l=>l.isPacked).length,past=g.gig_date<today(),back=b.filter(l=>l.packed&&!l.returned).length;
+    const st=past?(back?['no',`${back} not ticked back in`]:['','Done']):s?['no',`Short of ${s} ${s>1?'things':'thing'}`]:!b.length?['wait','Nothing to bring yet']:p===b.length?['','All packed']:['wait',`${p} of ${b.length} packed`];
+    return`<div class="item"><span><b>${esc(g.name)}</b><br><span class="mut">${fd(g.gig_date)} · ${esc(D.venues.find(v=>v.id===g.venue_id)?.name||'Venue not decided')}</span></span><span class="pill ${st[0]}">${st[1]}</span><a href="#gig/${g.id}" aria-label="Open ${esc(g.name)}">Open</a></div>`};
+  const up=D.gigs.filter(g=>g.gig_date>=today()).sort((a,b)=>a.gig_date.localeCompare(b.gig_date)||a.id-b.id), old=D.gigs.filter(g=>g.gig_date<today()).sort((a,b)=>b.gig_date.localeCompare(a.gig_date));
+  view(`<div class="card"><h2>New gig</h2><form data-f="new-gig" class="row"><label>Name<input name="name" required></label><label>Date<input name="gig_date" type="date" required></label><label>Venue<select name="venue_id">${venueOpts()}</select></label><button>Create kit list</button></form></div>
+  <div class="card"><h2>Coming up</h2>${up.map(row).join('')||'<p class="mut">No gigs coming up.</p>'}</div>${old.length?`<div class="card"><h2>Past gigs</h2>${old.map(row).join('')}</div>`:''}`);
+}
+function gigView(id){
+  const g=D.gigs.find(g=>g.id===id);if(!g)return gone('gig','gigs');
+  const v=D.venues.find(v=>v.id===g.venue_id), on=D.gig_setups.filter(s=>s.gig_id===id), rest=D.setups.filter(s=>!on.some(o=>o.setup_id===s.id)).sort(byName);
+  const L=kitList(g), bring=L.filter(l=>l.bring), short=L.filter(l=>l.short);let cat='';
+  view(`<p class="noprint"><a href="#gigs">All gigs</a></p>
+  <div class="card noprint"><h2>${esc(g.name)}</h2><form data-f="gig" data-id="${id}" class="form">${fld('Name','name',g.name,'required')}${fld('Date','gig_date',g.gig_date,'type="date" required')}<label>Venue<select name="venue_id">${venueOpts(g.venue_id)}</select></label>
+    <label class="full">Notes<textarea name="notes" rows="2" placeholder="Times, transport, who is driving…">${esc(g.notes)}</textarea></label>
+    <div class="full acts"><button>Save</button><button type="button" class="bad" data-a="del-gig" data-id="${id}">Delete</button></div></form></div>
+  <div class="card noprint"><h2>Who is playing</h2>${lineList(on.map(s=>({id:s.setup_id,name:D.setup.get(s.setup_id)?.name,qty:s.qty})).sort(byName),'gsetup','Add the players, ensembles and tech set-ups you are using.')}
+    ${rest.length?`<form data-f="add-gsetup" class="row"><label>Add<select name="setup">${Object.entries(KINDS).map(([k,t])=>`<optgroup label="${t}">${opts(rest.filter(s=>s.kind===k).map(s=>[s.id,s.name]))}</optgroup>`).join('')}</select></label><label>How many<input class="num" name="qty" type="number" min="1" max="9999" value="1" required></label><button class="alt">Add</button></form>`:''}
+    <p style="margin-bottom:0"><label class="check"><span><input type="checkbox" id="turns" data-c="turns" data-id="${id}"${g.turns?' checked':''}>They play one after another and share kit (one drum kit for three bands, for example)</span></label></p></div>
+  <div class="card"><div class="head"><h2>Kit list<span class="ponly">${esc(g.name)}</span></h2><div class="acts"><button data-a="print">Print</button></div></div>
+    <p>${fd(g.gig_date)} · ${esc(v?.name||'Venue not decided')}${v?.address?', '+esc(v.address):''}${v?.contact?'<br>Contact: '+esc(v.contact):''}${v?.notes?'<br>'+esc(v.notes):''}</p>${g.notes?`<p class="ponly">${esc(g.notes)}</p>`:''}
+    ${short.length?`<div class="warn"><b>Not enough to go round</b><ul>${short.map(l=>`<li>${esc(typeName(l.type))}: ${l.short} short. To bring: ${l.bring}. Usable: ${l.have}${l.elsewhere?`, and another gig that day needs ${l.elsewhere}`:''}.</li>`).join('')}</ul></div>`:''}
+    ${L.length?`<p class="mut">${bring.filter(l=>l.isPacked).length} of ${bring.length} lines packed</p><table class="sheet"><thead><tr><th>Kit</th><th class="n opt">Need</th><th class="n opt">At venue</th><th class="n">Bring</th><th class="n">Packed</th><th class="n">Back</th></tr></thead><tbody>${L.map(l=>{const t=D.type.get(l.type),n=esc(t.name);
+      return(t.category===cat?'':`<tr class="cat"><td colspan="6"><b>${esc(cat=t.category)}</b></td></tr>`)+`<tr class="${l.bring?'':'none'}"><td><b>${n}</b>${l.short?` <span class="pill no">${l.short} short</span>`:''}
+      ${l.pick.length?`<ul class="pick">${l.pick.map(([i,x])=>`<li>${x} × ${esc([i.name,i.tag].filter(Boolean).join(' · ')||t.name)} <span class="mut">(${esc(i.location||'no location')}${i.condition==='worn'?'; needs attention'+(i.fault?': '+esc(i.fault):''):''})</span></li>`).join('')}</ul>`:l.bring?'':`<div class="mut">${l.need?'The venue has this':'Not needed'}</div>`}
+      <div class="adj"><button class="alt" id="less-${l.type}" data-a="extra" data-id="${l.type}" data-n="-1"${l.need?'':' disabled'} aria-label="One fewer: ${n}">−</button><button class="alt" id="more-${l.type}" data-a="extra" data-id="${l.type}" data-n="1" aria-label="One more: ${n}">+</button>
+      ${l.extra?`<span>${l.extra>0?'+':'−'}${Math.abs(l.extra)} from the usual ${l.base}</span>`:''}${l.venue?`<label class="check"><span><input type="checkbox" id="own-${l.type}" data-c="own" data-id="${l.type}"${l.own?' checked':''} style="width:17px;height:17px"> Bring ours anyway</span></label>`:''}</div></td>
+      <td class="n opt">${l.need}</td><td class="n opt">${l.venue||'–'}</td><td class="n bring">${l.bring}</td>
+      ${l.bring?`<td class="n"><input type="checkbox" id="pk-${l.type}" data-c="packed" data-id="${l.type}" data-n="${l.bring}"${l.isPacked?' checked':''} aria-label="Packed: ${n}"></td><td class="n"><input type="checkbox" id="bk-${l.type}" data-c="returned" data-id="${l.type}"${l.returned?' checked':''} aria-label="Back: ${n}"></td>`:'<td></td><td></td>'}</tr>`}).join('')}</tbody></table>`:'<p class="mut">Nothing yet. Add who is playing above.</p>'}
+    <div class="noprint" style="margin-top:16px">${addType('add-extra','Add something else')}</div></div>`);
+}
+const setLine=async(gig_id,type_id,o)=>q(await sb.from('kit_gig_lines').upsert({gig_id,type_id,...o},{onConflict:'gig_id,type_id'}));
+
+// ------------------------------------------------------------- staff access
+async function staffView(){
+  view('<p class="mut">Loading…</p>');
+  try{const S=q(await sb.from('profiles').select('id,full_name,email').eq('role','staff').order('full_name'));if(route()[0]!=='staff')return;
+  view(`<div class="card"><h2>Who can use this page</h2>${S.map(p=>`<div class="item"><span><b>${esc(p.full_name||p.email)}</b><br><span class="mut">${esc(p.email)}</span></span>${p.id===me.id?'<span class="mut">You</span>':`<button class="bad sm" data-a="unstaff" data-id="${p.id}" data-nm="${esc(p.full_name||p.email)}">Remove access</button>`}</div>`).join('')}</div>
+  <div class="card"><h2>Give a colleague access</h2><p>They first create an account on the practice room booking site with their school email, and confirm it. They can ignore the pupil steps. Then enter that email here.</p>
+  <p class="mut">Staff access also lets them manage pupils' registrations and bookings on the booking site. Never give it to a pupil.</p>
+  <form data-f="staff" class="row"><label>Their school email<input name="email" type="email" required autocomplete="off"></label><button>Give access</button></form></div>`)}catch(e){fail(e)}
+}
+
+// ------------------------------------------------------------- actions
+const sub={line:{sline:['kit_setup_lines','setup_id','type_id'],part:['kit_setup_parts','setup_id','part_id'],vline:['kit_venue_lines','venue_id','type_id'],gsetup:['kit_gig_setups','gig_id','setup_id']}};
+const addLine=async(k,child,qty)=>{const[t,a,b]=sub.line[k];q(await sb.from(t).upsert({[a]:route()[1],[b]:child,qty:whole(qty)},{onConflict:a+','+b}))};
+const update=async(t,id,o)=>{if(!q(await sb.from(t).update(o).eq('id',id).select('id')).length)throw new Error('That has been deleted by someone else.')};
+const SUBMIT={
+  async login(f){q(await sb.auth.signInWithPassword({email:f.email.trim(),password:f.pw}));await boot();return false},
+  async item(f){const i=edit,o={type_id:await ensureType(f.type,f.category),quantity:whole(f.quantity),unusable:whole(f.unusable,0),condition:f.condition};
+    for(const k of['name','tag','serial','location','loaned_to','fault','notes'])o[k]=nul(f[k]);
+    if(i.id)await update('kit_items',i.id,o);else q(await sb.from('kit_items').insert(o));edit=null;return'Saved.'},
+  async import(f){const text=f.file?.size?await f.file.text():f.text;if(!nul(text))throw new Error('Paste some rows or choose a file first.');return`${await importRows(text)} rows imported.`},
+  async type(f,id){await update('kit_types',id,{name:nul(f.name),category:nul(f.category)});return'Saved.'},
+  async'new-setup'(f){const s=q(await sb.from('kit_setups').insert({name:nul(f.name),kind:f.kind}).select().single());await load();go('setup/'+s.id);return false},
+  async setup(f,id){await update('kit_setups',id,{name:nul(f.name),notes:nul(f.notes)});return'Saved.'},
+  async'add-part'(f){await addLine('part',+f.part,f.qty)},
+  async'add-sline'(f){whole(f.qty);await addLine('sline',await ensureType(f.type),f.qty)},
+  async'new-venue'(f){const s=q(await sb.from('kit_venues').insert({name:nul(f.name)}).select().single());await load();go('venue/'+s.id);return false},
+  async venue(f,id){await update('kit_venues',id,{name:nul(f.name),address:nul(f.address),contact:nul(f.contact),notes:nul(f.notes)});return'Saved.'},
+  async'add-vline'(f){whole(f.qty);await addLine('vline',await ensureType(f.type),f.qty)},
+  async'new-gig'(f){const s=q(await sb.from('kit_gigs').insert({name:nul(f.name),gig_date:f.gig_date,venue_id:+f.venue_id||null}).select().single());await load();go('gig/'+s.id);return false},
+  async gig(f,id){await update('kit_gigs',id,{name:nul(f.name),gig_date:f.gig_date,venue_id:+f.venue_id||null,notes:nul(f.notes)});return'Saved.'},
+  async'add-gsetup'(f){await addLine('gsetup',+f.setup,f.qty)},
+  async'add-extra'(f){const n=whole(f.qty),t=await ensureType(f.type),g=route()[1];await setLine(g,t,{extra:(D.gig_lines.find(l=>l.gig_id===g&&l.type_id===t)?.extra||0)+n})},
+  async staff(f){const email=f.email.trim().toLowerCase(),p=q(await sb.from('profiles').select('id,full_name,role,registered,year_group').ilike('email',email.replace(/[\\%_]/g,'\\$&')));
+    if(!p.length)throw new Error('No account with that email yet. Ask them to create one on the booking site first.');
+    if(p[0].role==='staff')return'They already have access.';
+    if(p[0].registered||p[0].year_group)throw new Error('That account is registered as a pupil, so it can\'t be given staff access here.');
+    if(!confirm(`Give ${p[0].full_name||email} staff access to the kit AND to all pupil bookings and registrations?`))return'';
+    await update('profiles',p[0].id,{role:'staff'});return'Access given.'}
+};
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const el=e.target,f=Object.fromEntries(new FormData(el)),b=e.submitter||el.querySelector('button');
+  if(b?.disabled)return;if(b)b.disabled=true;flash('');
+  try{const r=await SUBMIT[el.dataset.f](f,+el.dataset.id);if(r!==false){el.reset();await refresh();if(r)flash(r)}}catch(x){fail(x)}finally{if(b)b.disabled=false}
+});
+const DEL={item:['kit_items','this equipment and its history'],type:['kit_types','this kind of kit'],setup:['kit_setups','this set-up','setups'],venue:['kit_venues','this venue','venues'],gig:['kit_gigs','this gig and its kit list','gigs']};
+async function act(a,id,b){
+  if(a==='retry')return boot();
+  if(a==='print')return print();
+  if(a==='export')return exportCsv();
+  if(a==='state'){F.state=id;return render()}
+  if(a==='new-item')return openItem({});
+  if(a==='edit-item')return openItem(D.items.find(i=>i.id===+id));
+  if(a==='copy-item'){const{id:_,tag,serial,loaned_to,fault,...c}=edit;return openItem({...c,condition:'good',unusable:0})}
+  if(a==='cancel-item'){edit=null;return render()}
+  if(a==='extra'){const g=route()[1],l=gigNeed(D.gigs.find(x=>x.id===g)).find(l=>l.type===+id);await setLine(g,+id,{extra:Math.max(-l.base,l.extra+ +b.dataset.n)});return refresh()}
+  if(a==='unstaff'){if(!confirm(`Remove staff access for ${b.dataset.nm}?`))return;await update('profiles',id,{role:'pupil'});return refresh()}
+  const k=a.slice(4);
+  if(sub.line[k]){const[t,x,y]=sub.line[k];q(await sb.from(t).delete().eq(x,route()[1]).eq(y,+id));return refresh()}
+  const d=DEL[k];if(!confirm(`Delete ${d[1]}? This can't be undone.`))return;
+  q(await sb.from(d[0]).delete().eq('id',k==='item'?edit.id:+id));if(k==='item')edit=null;
+  await load();if(d[2])go(d[2]);else render();flash('Deleted.');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;flash('');b.disabled=true;
+  try{await act(b.dataset.a,b.dataset.id,b)}catch(x){fail(x)}finally{b.disabled=false}});
+document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.c,id=+el.dataset.id;
+  if(el.id==='fcat'){F.cat=el.value;return listItems()}
+  if(!k)return;flash('');el.disabled=true;
+  try{const g=route()[1];
+    if(k==='turns')await update('kit_gigs',id,{turns:el.checked});
+    else if(k==='own')await setLine(g,id,{own:el.checked});
+    else if(k==='packed')await setLine(g,id,{packed:el.checked?+el.dataset.n:0});
+    else if(k==='returned')await setLine(g,id,{returned:el.checked});
+    else await addLine(k,id,el.value);
+  }catch(x){fail(x);el.disabled=false;if(el.type==='checkbox')el.checked=!el.checked;else el.value=el.defaultValue;return}
+  el.disabled=false;await refresh()});
+document.addEventListener('input',e=>{
+  if(e.target.id==='ftext'){F.text=e.target.value;listItems()}
+  if(e.target.id==='i-type'){const t=D.types.find(t=>same(t.name,e.target.value)),c=$('#i-cat');if(t)c.value=t.category;else if(c.readOnly)c.value='';c.readOnly=!!t}
+});
+addEventListener('hashchange',()=>{flash('');if(route()[0]!=='equipment')edit=null;render();scrollTo(0,0);if(me&&D&&!edit)refresh()});
+$('#out').onclick=async()=>{await sb.auth.signOut();boot()};
+boot();
+</script></body></html>

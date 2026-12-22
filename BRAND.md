@@ -87,6 +87,8 @@ No web fonts. The school's own typefaces, with fallbacks:
 
 **Foyer TV board (`display.html`):** fixed 1920×1080 stage. Music Black header with the Gold label, Palatino 76px title, clock and a 2px stave across the full width. Room names in Palatino; booked names in Arial bold 44px. School lockup bottom right in the white footer. Session times in `SESS` must match `SN` in `index.html`.
 
+**Staff kit page (`kit.html`):** same tokens and components as the booking site, but for staff only. Never link to it from anything pupils see. Condition dots: green good, Gold needs attention, red can't be used or missing.
+
 **Email:** table layout and inline raw hex. Page `#F5EEE3`, white card with `#EBDEC7` border, Music Black header with a 3px `#CDAC72` rule, Gold label "Sexey's Music", Palatino title, Arial body in `#575756`, Music Black pill button with white text. Redeploy the Edge Function after any change.
 
 ## 7. Motion and print
