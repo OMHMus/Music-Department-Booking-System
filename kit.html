@@ -357,20 +357,21 @@ async function openItem(i){
 // ------------------------------------------------------------- repairs
 const when=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const fixNotes=id=>D.fix_notes.filter(n=>n.item_id===id).reverse();
+const condPill=i=>i.condition==='good'&&i.unusable?`<span class="pill wait">${i.unusable} of ${i.quantity} can't be used</span>`:`<span class="pill ${COND[i.condition][1]}">${COND[i.condition][0]}</span>`;
 function repairsView(){
   const L=D.items.filter(faulty).sort((a,b)=>byName({name:itemName(a)},{name:itemName(b)}));
   view(`<div class="card"><div class="head"><h2>Repairs</h2><div class="acts"><button class="alt" data-a="print">Print</button></div></div>
   <p>Everything marked as damaged or needing attention. It leaves this list once it is fixed.</p>
   ${Object.entries(FIX).map(([k,v])=>{const G=L.filter(i=>(i.fix_status||'')===k);return G.length?`<h3 class="cat">${v[0]} (${G.length})</h3>`+G.map(i=>{const n=i.fix_status?fixNotes(i.id)[0]:null;
-    return`<div class="item"><span class="t"><b>${esc(itemName(i))}</b>${i.unusable&&i.condition!=='repair'?` (${i.unusable} of ${i.quantity})`:''}<br>${esc(i.fault||'No fault described')}${n?`<br><span class="mut">${when(n.at)}${n.by_name?', '+esc(n.by_name):''}${n.comment?': '+esc(n.comment):''}</span>`:''}</span>
-    <span class="pill ${COND[i.condition][1]||'wait'}">${COND[i.condition][0]}</span><a class="noprint" href="#repair/${i.id}" aria-label="Open ${esc(itemName(i))}">Open</a></div>`}).join(''):''}).join('')||'<p class="mut">Nothing needs fixing.</p>'}</div>`);
+    return`<div class="item"><span class="t"><b>${esc(itemName(i))}</b><br>${esc(i.fault||'No fault described')}${n?`<br><span class="mut">${when(n.at)}${n.by_name?', '+esc(n.by_name):''}${n.comment?': '+esc(n.comment):''}</span>`:''}</span>
+    ${condPill(i)}<a class="noprint" href="#repair/${i.id}" aria-label="Open ${esc(itemName(i))}">Open</a></div>`}).join(''):''}).join('')||'<p class="mut">Nothing needs fixing.</p>'}</div>`);
 }
 function repairView(id){
   const i=D.items.find(i=>i.id===id);if(!i)return gone('equipment','repairs');
   const N=fixNotes(id),bad=faulty(i),st=FIX[i.fix_status||''];
   view(`<p><a href="#repairs">All repairs</a></p><div class="card"><div class="head"><h2>${esc(itemName(i))}</h2><button class="alt sm" data-a="edit-item" data-id="${id}">Edit equipment</button></div>
-  <p><span class="pill ${COND[i.condition][1]}">${COND[i.condition][0]}</span>${bad?` &nbsp; <span class="pill ${st[1]}">Fix status: ${st[0]}</span>`:''}</p>
-  <p>${bad?esc(i.fault||'No fault described')+(i.unusable?` (${i.unusable} of ${i.quantity} can't be used)`:''):'Nothing needs fixing.'}<br><span class="mut">${esc(i.location||'No location')}</span></p>
+  <p>${condPill(i)}${bad?` &nbsp; <span class="pill ${st[1]}">Fix status: ${st[0]}</span>`:''}</p>
+  <p>${bad?esc(i.fault||'No fault described')+(i.unusable&&i.condition!=='good'?` (${i.unusable} of ${i.quantity} can't be used)`:''):'Nothing needs fixing.'}<br><span class="mut">${esc(i.location||'No location')}</span></p>
   ${bad?`<form data-f="fix" data-id="${id}" class="form"><label>Fix status<select name="status">${opts(Object.entries(FIX).map(([k,v])=>[k,v[0]]),i.fix_status)}</select><span class="hint">Choosing Fixed puts it back in use as Good${i.quantity>1?`, all ${i.quantity} of them`:''}.</span></label>
   <label class="full">Comment<textarea name="comment" rows="3" placeholder="What was done, what is needed, cost, when it is due back…"></textarea></label><div class="full acts"><button>Save update</button></div></form>`:''}</div>
   <div class="card"><h2>Progress</h2>${N.length?`<ul class="lines">${N.map(n=>`<li><span><b>${FIX[n.status||''][0]}</b> <span class="mut">${when(n.at)}${n.by_name?' · '+esc(n.by_name):''}</span>${n.comment?`<br><span class="say">${esc(n.comment)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">No updates yet.</p>'}</div>`);
