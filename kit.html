@@ -112,6 +112,7 @@ main a{color:var(--ink)}
 .cat{font-family:var(--f-ui);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .cat:first-child{margin-top:0}
 .item .t{overflow-wrap:anywhere}.item .t b{font-size:15.5px}
+.say{white-space:pre-line}
 .where{flex:0 1 11rem}@media (min-width:760px){.where{flex-shrink:0}.where+.pill{flex:0 0 14rem;white-space:normal}}
 .lines{list-style:none;margin:0 0 14px;padding:0}
 .lines li{display:flex;align-items:center;gap:10px;padding:.5rem 0;border-bottom:1px solid var(--line)}
@@ -158,7 +159,10 @@ const nul=s=>String(s??'').trim()||null, same=(a,b)=>String(a??'').trim().toLowe
 const byName=(a,b)=>String(a.name??'').localeCompare(String(b.name??''),'en-GB',{numeric:true,sensitivity:'base'});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fd=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const COND={good:['Good',''],worn:['Usable, needs attention','wait'],repair:['Needs repair','no'],missing:['Missing','no']};
+const COND={good:['Good',''],worn:['Usable, needs attention','wait'],repair:['Damaged','no'],missing:['Missing','no']};
+// Fix status, only for equipment with something wrong. Must match kit_is_faulty in 20261223_kit_repairs.sql
+const FIX={'':['Not started','no'],looking:['Being looked at','wait'],parts:['Waiting for parts','wait'],away:['Away for repair','wait'],beyond:['Beyond repair','no'],fixed:['Fixed','']};
+const faulty=i=>i.condition==='worn'||i.condition==='repair'||(i.condition==='good'&&i.unusable>0);
 const KIND={player:'Player',ensemble:'Ensemble',rig:'Tech set-up'}, KINDS={player:'Players',ensemble:'Ensembles',rig:'Tech set-ups'};
 let me=null, D=null, edit=null, F={text:'',cat:'',state:''}, seq=0;
 
@@ -166,7 +170,7 @@ function flash(t,bad){const m=$('#msg');m.textContent=t||'';m.className=t?(bad?'
 const errText=e=>{const m=String(e?.message||e||''),c=e?.code;
   if(/timeout|deadline|Failed to fetch|NetworkError|AuthRetryableFetchError/i.test(m+' '+(e?.name||'')))return'Could not reach the kit database. Check the network and try again. Your last change may not have been saved.';
   if(/Invalid login credentials/i.test(m))return'That email or password is not right. Please check and try again.';
-  if(c==='PGRST205'||c==='42P01')return'The kit database has not been set up yet. Run supabase/migrations/20261222_kit_inventory.sql in Supabase.';
+  if(c==='PGRST205'||c==='42P01')return'The kit database has not been set up yet. Run the kit files in supabase/migrations in Supabase.';
   if(c==='42501')return'This page is for Music staff only.';
   if(c==='23503')return'That is still used somewhere (equipment, a set-up, a venue or a gig), so it can\'t be deleted. Remove it from there first.';
   if(c==='23505')return/kit_items_tag/.test(m)?'Another item already has that label number.':'There is already one with that name.';
@@ -183,7 +187,7 @@ async function all(table,keys){ // Supabase returns at most 1,000 rows a time
 }
 async function load(){
   const T={types:['id'],items:['id'],setups:['id'],setup_lines:['setup_id','type_id'],setup_parts:['setup_id','part_id'],
-    venues:['id'],venue_lines:['venue_id','type_id'],gigs:['id'],gig_setups:['gig_id','setup_id'],gig_lines:['gig_id','type_id']};
+    venues:['id'],venue_lines:['venue_id','type_id'],gigs:['id'],gig_setups:['gig_id','setup_id'],gig_lines:['gig_id','type_id'],fix_notes:['id']};
   const n=++seq, rows=await Promise.all(Object.entries(T).map(([k,o])=>all('kit_'+k,o)));
   if(n!==seq)return false; // a newer load has started
   const d=Object.fromEntries(Object.keys(T).map((k,i)=>[k,rows[i]]));
@@ -263,9 +267,9 @@ function render(){
   const old=same?fields():[],kept=old.filter(([,el])=>isDirty(el)).map(([k,el])=>[k,el.value]),open=same&&[...document.querySelectorAll('#view details')].map(d=>d.open);
   const focus=act?.id,at=old.find(([,el])=>el===act)?.[0],caret=at&&/^(text|search|textarea)$/.test(act.type)?[act.selectionStart,act.selectionEnd]:null;
   drawn={hash:location.hash,edit};
-  const V={equipment:[equipmentView,'equipment'],gigs:[gigsView,'gigs'],gig:[gigView,'gigs'],setups:[setupsView,'setups'],setup:[setupView,'setups'],
+  const V={equipment:[equipmentView,'equipment'],repairs:[repairsView,'repairs'],repair:[repairView,'repairs'],gigs:[gigsView,'gigs'],gig:[gigView,'gigs'],setups:[setupsView,'setups'],setup:[setupView,'setups'],
     venues:[venuesView,'venues'],venue:[venueView,'venues'],staff:[staffView,'staff']}, cur=V[v]||V.equipment;
-  app.innerHTML=`<nav aria-label="Sections">${[['equipment','Equipment'],['gigs','Gigs and kit lists'],['setups','Players and ensembles'],['venues','Venues'],['staff','Staff']]
+  app.innerHTML=`<nav aria-label="Sections">${[['equipment','Equipment'],['repairs','Repairs'],['gigs','Gigs and kit lists'],['setups','Players and ensembles'],['venues','Venues'],['staff','Staff']]
     .map(t=>`<a href="#${t[0]}"${t[0]===cur[1]?' class="on" aria-current="page"':''}>${t[1]}</a>`).join('')}</nav><div id="view"></div>
     <datalist id="types">${D.types.slice().sort(byName).map(t=>`<option value="${esc(t.name)}">`).join('')}</datalist>
     <datalist id="cats">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
@@ -301,7 +305,7 @@ function equipmentView(){
   <div id="list"></div></div>
   <div class="card noprint"><details><summary>Import from or export to a spreadsheet</summary>
     <p>Copy the rows in Excel, headings included, and paste them here, or choose a CSV file. Only <b>Kind</b> is required. Headings understood: ${COLS.map(c=>c[1]).join(', ')}.</p>
-    <p class="mut">Condition can be: good, worn, repair or missing. Importing always adds new rows; it never changes existing ones.</p>
+    <p class="mut">Condition can be: good, worn, damaged or missing. Importing always adds new rows; it never changes existing ones.</p>
     <form data-f="import"><label>Paste here<textarea name="text" rows="5"></textarea></label><p><input type="file" name="file" accept=".csv,.txt,.tsv" aria-label="CSV file"></p>
     <div class="acts"><button>Import</button><button type="button" class="alt" data-a="export">Export everything (CSV)</button></div></form></details></div>
   <div class="card noprint"><details id="kinds"${F.kinds?' open':''}><summary>Kinds of kit and categories</summary>
@@ -311,6 +315,7 @@ function equipmentView(){
   listItems();
   $('#kinds').addEventListener('toggle',e=>{F.kinds=e.target.open});
 }
+const itemName=i=>[D.type.get(i.type_id).name,i.name,i.tag].filter(Boolean).join(' · ');
 function listItems(){
   const words=F.text.toLowerCase().split(/\s+/).filter(Boolean);
   const rows=D.items.filter(i=>{const t=D.type.get(i.type_id);
@@ -323,7 +328,7 @@ function listItems(){
     return h+`<div class="item"><span class="t"><b>${i.quantity>1?i.quantity+' × ':''}${esc(t.name)}</b>${i.name?' · '+esc(i.name):''}${i.tag?` · <span class="mut">${esc(i.tag)}</span>`:''}
       ${i.fault?`<br>${esc(i.fault)}`:''}</span><span class="where mut">${esc(i.location||'No location')}${i.loaned_to?`<br><b>On loan: ${esc(i.loaned_to)}</b>`:''}</span>
       <span class="pill ${c[1]||(i.unusable?'wait':'')}">${c[0]}${i.unusable?`, ${i.unusable} can't be used`:''}</span>
-      <button class="alt sm noprint" id="ed-${i.id}" data-a="edit-item" data-id="${i.id}" aria-label="Edit ${esc(t.name)} ${esc(i.name||i.tag||'')}">Edit</button></div>`}).join('')
+      ${faulty(i)?`<a class="noprint" href="#repair/${i.id}" aria-label="Fix status: ${esc(itemName(i))}">${FIX[i.fix_status||''][0]}</a>`:''}<button class="alt sm noprint" id="ed-${i.id}" data-a="edit-item" data-id="${i.id}" aria-label="Edit ${esc(t.name)} ${esc(i.name||i.tag||'')}">Edit</button></div>`}).join('')
     ||`<p class="mut">${D.items.length?'Nothing matches.':'Nothing here yet. Add your first item, or import a spreadsheet below.'}</p>`;
 }
 function itemForm(){
@@ -340,13 +345,35 @@ function itemForm(){
   <label class="full">What's wrong with it<input name="fault" value="${esc(i.fault)}"></label>
   <label class="full">Notes<textarea name="notes" rows="2">${esc(i.notes)}</textarea></label>
   <div class="full acts"><button>Save</button><button type="button" class="alt" data-a="cancel-item">Cancel</button>${i.id?`<button type="button" class="alt" data-a="copy-item">Copy as new</button><button type="button" class="bad" data-a="del-item">Delete</button>`:''}</div></form>
-  <div id="hist"></div></div>`;
+  ${i.id&&(faulty(i)||fixNotes(i.id).length)?`<p><a href="#repair/${i.id}">Repair progress and comments</a></p>`:''}<div id="hist"></div></div>`;
 }
 async function openItem(i){
   edit=i;if(route()[0]!=='equipment')location.hash='equipment';render();$('#itemcard').scrollIntoView({block:'start'});$('#i-type').focus({preventScroll:true});
   if(!i.id)return;
   try{const h=q(await sb.from('kit_item_log').select('*').eq('item_id',i.id).order('id',{ascending:false}).limit(30));
     if(edit===i&&$('#hist'))$('#hist').innerHTML=`<details style="margin-top:16px"><summary>Condition history</summary><ul class="lines">${h.map(x=>`<li><span><b>${esc(COND[x.condition][0])}</b>${x.unusable?`, ${x.unusable} can't be used`:''}${x.fault?': '+esc(x.fault):''}<br><span class="mut">${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${x.by_name?' · '+esc(x.by_name):''}</span></span></li>`).join('')}</ul></details>`}catch(e){fail(e)}
+}
+
+// ------------------------------------------------------------- repairs
+const when=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fixNotes=id=>D.fix_notes.filter(n=>n.item_id===id).reverse();
+function repairsView(){
+  const L=D.items.filter(faulty).sort((a,b)=>byName({name:itemName(a)},{name:itemName(b)}));
+  view(`<div class="card"><div class="head"><h2>Repairs</h2><div class="acts"><button class="alt" data-a="print">Print</button></div></div>
+  <p>Everything marked as damaged or needing attention. It leaves this list once it is fixed.</p>
+  ${Object.entries(FIX).map(([k,v])=>{const G=L.filter(i=>(i.fix_status||'')===k);return G.length?`<h3 class="cat">${v[0]} (${G.length})</h3>`+G.map(i=>{const n=i.fix_status?fixNotes(i.id)[0]:null;
+    return`<div class="item"><span class="t"><b>${esc(itemName(i))}</b>${i.unusable&&i.condition!=='repair'?` (${i.unusable} of ${i.quantity})`:''}<br>${esc(i.fault||'No fault described')}${n?`<br><span class="mut">${when(n.at)}${n.by_name?', '+esc(n.by_name):''}${n.comment?': '+esc(n.comment):''}</span>`:''}</span>
+    <span class="pill ${COND[i.condition][1]||'wait'}">${COND[i.condition][0]}</span><a class="noprint" href="#repair/${i.id}" aria-label="Open ${esc(itemName(i))}">Open</a></div>`}).join(''):''}).join('')||'<p class="mut">Nothing needs fixing.</p>'}</div>`);
+}
+function repairView(id){
+  const i=D.items.find(i=>i.id===id);if(!i)return gone('equipment','repairs');
+  const N=fixNotes(id),bad=faulty(i),st=FIX[i.fix_status||''];
+  view(`<p><a href="#repairs">All repairs</a></p><div class="card"><div class="head"><h2>${esc(itemName(i))}</h2><button class="alt sm" data-a="edit-item" data-id="${id}">Edit equipment</button></div>
+  <p><span class="pill ${COND[i.condition][1]}">${COND[i.condition][0]}</span>${bad?` &nbsp; <span class="pill ${st[1]}">Fix status: ${st[0]}</span>`:''}</p>
+  <p>${bad?esc(i.fault||'No fault described')+(i.unusable?` (${i.unusable} of ${i.quantity} can't be used)`:''):'Nothing needs fixing.'}<br><span class="mut">${esc(i.location||'No location')}</span></p>
+  ${bad?`<form data-f="fix" data-id="${id}" class="form"><label>Fix status<select name="status">${opts(Object.entries(FIX).map(([k,v])=>[k,v[0]]),i.fix_status)}</select><span class="hint">Choosing Fixed puts it back in use as Good${i.quantity>1?`, all ${i.quantity} of them`:''}.</span></label>
+  <label class="full">Comment<textarea name="comment" rows="3" placeholder="What was done, what is needed, cost, when it is due back…"></textarea></label><div class="full acts"><button>Save update</button></div></form>`:''}</div>
+  <div class="card"><h2>Progress</h2>${N.length?`<ul class="lines">${N.map(n=>`<li><span><b>${FIX[n.status||''][0]}</b> <span class="mut">${when(n.at)}${n.by_name?' · '+esc(n.by_name):''}</span>${n.comment?`<br><span class="say">${esc(n.comment)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">No updates yet.</p>'}</div>`);
 }
 
 // Spreadsheet import and export
@@ -375,7 +402,7 @@ async function importRows(text){
     const o={};map.forEach((k,i)=>{if(k)o[k]=nul((r[i]||'').replace(/^'(?=[=+\-@])/,''))});
     const bad=m=>{throw new Error(`Row ${n+2}: ${m} Nothing was imported.`)};
     if(!o.type)bad('Kind is empty.');
-    const c=(o.condition||'good').toLowerCase();o.condition=Object.keys(COND).find(k=>k===c||COND[k][0].toLowerCase()===c)||bad(`“${o.condition}” isn't a condition. Use good, worn, repair or missing.`);
+    const c=(o.condition||'good').toLowerCase().replace(/^(damaged|needs repair)$/,'repair');o.condition=Object.keys(COND).find(k=>k===c||COND[k][0].toLowerCase()===c)||bad(`“${o.condition}” isn't a condition. Use good, worn, damaged or missing.`);
     for(const[k,d,min]of[['quantity',1,1],['unusable',0,0]]){const v=o[k]===null||o[k]===undefined?d:Number(o[k]);if(!Number.isInteger(v)||v<min||v>9999)bad(`“${o[k]}” isn't a whole number.`);o[k]=v}
     if(o.unusable>o.quantity)bad('More can\'t be used than there are.');
     if(o.tag){const t=o.tag.toLowerCase();if(tags.has(t))bad(`label “${o.tag}” is already in use.`);tags.add(t)}
@@ -478,6 +505,7 @@ const SUBMIT={
   async item(f){const i=edit,o={type_id:await ensureType(f.type,f.category),quantity:whole(f.quantity),unusable:whole(f.unusable,0),condition:f.condition};
     for(const k of['name','tag','serial','location','loaned_to','fault','notes'])o[k]=nul(f[k]);
     if(i.id)await update('kit_items',i.id,o);else q(await sb.from('kit_items').insert(o));edit=null;return'Saved.'},
+  async fix(f,id){q(await sb.from('kit_fix_notes').insert({item_id:id,status:f.status||null,comment:nul(f.comment)}));return f.status==='fixed'?'Fixed, and back in use.':'Update saved.'},
   async import(f){const text=f.file?.size?await f.file.text():f.text;if(!nul(text))throw new Error('Paste some rows or choose a file first.');return`${await importRows(text)} rows imported.`},
   async type(f,id){await update('kit_types',id,{name:nul(f.name),category:nul(f.category)});return'Saved.'},
   async'new-setup'(f){const s=q(await sb.from('kit_setups').insert({name:nul(f.name),kind:f.kind}).select().single());await load();go('setup/'+s.id);return false},
@@ -511,7 +539,7 @@ async function act(a,id,b){
   if(a==='state'){F.state=id;return render()}
   if(a==='new-item')return openItem({});
   if(a==='edit-item')return openItem(D.items.find(i=>i.id===+id));
-  if(a==='copy-item'){const{id:_,tag,serial,loaned_to,fault,...c}=edit;return openItem({...c,condition:'good',unusable:0})}
+  if(a==='copy-item'){const{id:_,tag,serial,loaned_to,fault,fix_status,...c}=edit;return openItem({...c,condition:'good',unusable:0})}
   if(a==='cancel-item'){edit=null;return render()}
   if(a==='extra'){const g=route()[1],l=gigNeed(D.gigs.find(x=>x.id===g)).find(l=>l.type===+id);await setLine(g,+id,{extra:Math.max(-l.base,l.extra+ +b.dataset.n)});return refresh()}
   if(a==='unstaff'){if(!confirm(`Remove staff access for ${b.dataset.nm}?`))return;await update('profiles',id,{role:'pupil'});return refresh()}
